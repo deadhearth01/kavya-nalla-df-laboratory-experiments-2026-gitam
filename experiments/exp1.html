@@ -1,141 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exp 1 — Recovering Deleted Files | Kavya Nalla</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 1 - Recovering Deleted Files</title>
+  <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
-<nav class="site-nav">
-  <div class="nav-inner">
-    <a href="../index.html" class="site-logo">
-      <div class="logo-icon">K</div>
-      <span class="logo-text">Kavya Nalla</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="../index.html">Home</a></li>
-      <li><a href="../index.html" class="active">Experiments</a></li>
-      <li><a href="../about.html">About</a></li>
+<header class="gs-header">
+  <div class="gs-menu-btn">☰</div>
+  <div class="gs-site-name">Digital Forensics Lab</div>
+  <nav class="gs-header-nav">
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About</a>
+  </nav>
+</header>
+
+<div class="gs-breadcrumb">
+  <a href="../index.html">Home</a> / Experiment 1
+</div>
+
+<div class="gs-subpage-banner">
+  <div class="gs-exp-num">EXPERIMENT 1</div>
+  <h1>Recovering the deleted files using forensic tools (Recuva and Autopsy)</h1>
+</div>
+
+<div class="gs-content">
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Aim</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      To recover deleted files from a storage device using data recovery tools Recuva and Autopsy.
+    </p>
+  </div>
+
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Theory</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      When a file is deleted from a computer, it is not immediately erased from the storage device. The operating system simply marks the space as available for new data. The actual file content remains on the disk until it is overwritten by new data. This is the principle that makes file recovery possible.
+    </p>
+    <p class="gs-text">
+      Recuva is a popular freeware data recovery tool developed by Piriform. It scans the drive for deleted files and attempts to recover them. The tool shows the recovery status of each file - files marked green have excellent recovery chances, yellow means partial recovery, and red indicates the file is likely unrecoverable.
+    </p>
+    <p class="gs-text">
+      Autopsy is a more advanced open-source digital forensics platform. It provides comprehensive analysis capabilities and can recover deleted files from various file systems. Autopsy is commonly used by law enforcement for forensic investigations.
+    </p>
+  </div>
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Tools Required</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <ul class="gs-list">
+      <li>Recuva (free version available from piriform.com)</li>
+      <li>Autopsy Digital Forensics Platform</li>
+      <li>A USB drive or test partition with deleted files</li>
+      <li>Windows operating system</li>
     </ul>
   </div>
-</nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">Home</a>
-  <span>/</span>
-  <span>Experiment 01 — Recovering Deleted Files</span>
-</div>
-
-<div class="exp-header">
-  <div class="exp-num">Experiment 01</div>
-  <h1>Recovering Deleted Files Using Forensic Tools</h1>
-</div>
-
-<div class="page-wrap">
-
-  <div class="content-block">
-    <h2><span class="icon">🎯</span> Aim</h2>
-    <p>To demonstrate the recovery of deleted files from a USB drive using Recuva and Autopsy, and to analyse the conditions under which deleted data remains recoverable on different storage media.</p>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">📖</span> Theory</h2>
-    <p>File deletion in modern operating systems is a logical operation rather than a physical erasure. When a user deletes a file and empties the Recycle Bin, the OS removes the file's directory entry and marks its clusters as free in the File Allocation Table (FAT) or Master File Table (MFT). The raw data occupying those clusters persists until overwritten by new data.</p>
-    <p>This behavior is central to digital forensics. Forensic analysts can recover evidence that a suspect believed to be permanently deleted. The likelihood of successful recovery depends on several factors: how recently the file was deleted, how much new data has been written to the disk since deletion, and whether the storage medium uses TRIM (common in SSDs, which makes recovery significantly harder).</p>
-    <p><strong>File carving</strong> is an advanced technique that recovers files purely from binary data by searching for known file format signatures (headers and footers), completely bypassing the file system. For instance, PDF files begin with <code>%PDF</code> and PNG files start with the 8-byte signature <code>89 50 4E 47 0D 0A 1A 0A</code>.</p>
-    <p><strong>Recuva</strong> offers a simple interface suitable for first responders, while <strong>Autopsy</strong> provides deeper analysis including MFT reconstruction and timeline integration for full forensic cases.</p>
-    <div class="info-chips">
-      <span class="chip">File Recovery</span>
-      <span class="chip">Recuva</span>
-      <span class="chip">Autopsy</span>
-      <span class="chip">FAT / MFT</span>
-      <span class="chip">File Carving</span>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Procedure</h2>
+      <div class="gs-heading-line"></div>
     </div>
-  </div>
+    
+    <p class="gs-text"><strong>Part A - Using Recuva:</strong></p>
+    <ol class="gs-steps">
+      <li>Download and install Recuva from the official website</li>
+      <li>Launch Recuva and select the file type to recover (All Files recommended)</li>
+      <li>Select the location to scan (specific drive or entire computer)</li>
+      <li>Enable Deep Scan for thorough search</li>
+      <li>Click Start and wait for scan to complete</li>
+      <li>Review found files - check the State column for recovery chances</li>
+      <li>Select files to recover and choose a different drive as destination</li>
+    </ol>
 
-  <div class="content-block">
-    <h2><span class="icon">🛠️</span> Tools Required</h2>
-    <p><strong>Recuva v1.5x</strong> — Windows-based file recovery tool by Piriform (freeware). Supports deep scan mode for severely deleted files.</p>
-    <p><strong>Autopsy v4.x</strong> — Open-source digital forensics platform that parses file systems, MFT, and unallocated disk space.</p>
-    <p><strong>Test USB Drive</strong> — A FAT32 or NTFS formatted removable drive with pre-loaded and subsequently deleted test files.</p>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">📋</span> Procedure</h2>
-    <ol class="steps-list">
-      <li>
-        <div class="step-content">
-          <h4>Set Up the Test Drive</h4>
-          <p>Format a USB drive and copy a variety of file types onto it — DOCX, JPEG, MP3, and TXT files. Delete all files and empty the Recycle Bin to simulate evidence deletion.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Run Recuva — Quick Scan</h4>
-          <p>Open Recuva, select the USB drive, choose "All Files", and run a standard scan. Review the results, noting the green (recoverable), orange (partial), and red (unrecoverable) status indicators.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Enable Deep Scan</h4>
-          <p>If files are not detected in the quick scan, enable <strong>Deep Scan</strong> in Recuva options. Deep scan performs raw sector-by-sector file carving to find files even without valid directory entries.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Recover Files to Safe Location</h4>
-          <p>Select all recoverable files and click <strong>Recover Checked</strong>. Choose a destination on a different drive to prevent overwriting source sectors.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Ingest Drive into Autopsy</h4>
-          <p>Create a new Autopsy case and add the USB drive as a <strong>Local Disk</strong> data source. Configure ingest modules including File System, Keyword Search, and Extension Mismatch Detector.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Examine Deleted Files in Autopsy</h4>
-          <p>After ingest completes, navigate to <strong>Views → Deleted Files</strong>. Examine each deleted file's name, size, MAC timestamps, and parent directory path.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Export Evidence</h4>
-          <p>Right-click recovered items in Autopsy and select <strong>Extract File(s)</strong>. Generate an HTML case report documenting all recovered items.</p>
-        </div>
-      </li>
+    <p class="gs-text"><strong>Part B - Using Autopsy:</strong></p>
+    <ol class="gs-steps">
+      <li>Launch Autopsy and create a new case</li>
+      <li>Add the target drive as a data source</li>
+      <li>Run the ingest modules and wait for processing</li>
+      <li>Navigate to Deleted Files in the tree view</li>
+      <li>Browse and select files for extraction</li>
+      <li>Export selected files to a safe location</li>
     </ol>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">🖼️</span> Screenshots</h2>
-    <div class="img-row">
-      <div class="img-placeholder"><div class="icon">🖼️</div>Recuva Deep Scan Results</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>Autopsy — Deleted Files View</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>Recovered File Verification</div>
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Screenshots</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 1</div>
+        <div class="gs-image-caption">Recuva scanning for deleted files</div>
+      </div>
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 2</div>
+        <div class="gs-image-caption">List of recoverable files found</div>
+      </div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 3</div>
+        <div class="gs-image-caption">Autopsy showing deleted files</div>
+      </div>
     </div>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
-    <p>Recuva recovered the majority of recently deleted files intact. Deep scan recovered additional files whose directory entries were no longer intact. Autopsy provided richer forensic context including original timestamps and file paths, and identified several recovered files with mismatched extensions — a potential anti-forensic indicator.</p>
-    <p><strong>Result:</strong> Deleted files were successfully recovered using both Recuva and Autopsy, confirming that standard file deletion is not a secure data destruction method and that forensic tools can effectively retrieve deleted evidence.</p>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Result</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      Deleted files were successfully recovered using both Recuva and Autopsy. Recuva provided a quick and user-friendly approach for basic recovery. Autopsy offered more detailed forensic analysis capabilities. The experiment demonstrates that deleted files can often be recovered if they have not been overwritten.
+    </p>
   </div>
 
-  <div class="exp-nav">
+  <div class="gs-exp-nav">
     <a href="../index.html">← Back to Home</a>
-    <a href="exp2.html">Experiment 02 →</a>
+    <a href="exp2.html">Experiment 2 →</a>
   </div>
 
 </div>
 
-<footer class="site-footer">
-  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+<footer class="gs-footer">
+  <div class="gs-footer-bottom">
+    Kavya Nalla | Roll No: 2023000194 | GITAM University
+  </div>
 </footer>
 
 </body>

@@ -1,154 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exp 9 — Sysinternals | Kavya Nalla</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 9 - Sysinternals Tools</title>
+  <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<nav class="site-nav">
-  <div class="nav-inner">
-    <a href="../index.html" class="site-logo"><div class="logo-icon">K</div><span class="logo-text">Kavya Nalla</span></a>
-    <ul class="nav-links">
-      <li><a href="../index.html">Home</a></li>
-      <li><a href="../index.html" class="active">Experiments</a></li>
-      <li><a href="../about.html">About</a></li>
-    </ul>
-  </div>
-</nav>
-<div class="breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Experiment 09 — Sysinternals Suite</span></div>
-<div class="exp-header">
-  <div class="exp-num">Experiment 09</div>
-  <h1>Using the Sysinternals Suite for Network Tracking and Process Monitoring</h1>
+
+<header class="gs-header">
+  <div class="gs-menu-btn">☰</div>
+  <div class="gs-site-name">Digital Forensics Lab</div>
+  <nav class="gs-header-nav">
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About</a>
+  </nav>
+</header>
+
+<div class="gs-breadcrumb">
+  <a href="../index.html">Home</a> / Experiment 9
 </div>
-<div class="page-wrap">
 
-  <div class="content-block">
-    <h2><span class="icon">🎯</span> Aim</h2>
-    <p>To use Microsoft Sysinternals tools — Process Monitor, Process Explorer, and TCPView — for real-time monitoring of process activity, system calls, and network connections, with emphasis on forensic live response applications.</p>
+<div class="gs-subpage-banner">
+  <div class="gs-exp-num">EXPERIMENT 9</div>
+  <h1>Using the Sysinternals tool for network tracking and process monitoring</h1>
+</div>
+
+<div class="gs-content">
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Aim</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      To use Microsoft Sysinternals tools for monitoring system processes, network connections, and detecting suspicious activity on a Windows system.
+    </p>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📖</span> Theory</h2>
-    <p>The <strong>Microsoft Sysinternals Suite</strong> is a collection of over 70 advanced Windows diagnostic and monitoring utilities created by Mark Russinovich and Bryce Cogswell. Microsoft acquired Sysinternals in 2006 and continues to maintain the suite. These tools operate at a kernel level, providing visibility into Windows internals that standard utilities cannot access.</p>
-    <p>From a forensic perspective, Sysinternals tools are essential during <strong>live forensic response</strong> — the process of collecting volatile evidence from a running system before it is powered down. Volatile data (RAM contents, running processes, network connections) is lost permanently on shutdown and cannot be retrieved from a disk image alone.</p>
-    <p><strong>Process Monitor (Procmon)</strong> is particularly powerful because it intercepts and logs:</p>
-    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
-      <li><strong>Registry Operations</strong> — Read, write, create, delete, and query of registry keys/values</li>
-      <li><strong>File System Operations</strong> — Read, write, create, rename, delete, and attribute changes</li>
-      <li><strong>Network Operations</strong> — TCP/UDP send and receive events with remote address</li>
-      <li><strong>Process &amp; Thread Events</strong> — Process creation, termination, and thread activity</li>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Theory</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      Sysinternals is a suite of advanced system utilities developed by Mark Russinovich, now owned by Microsoft. These tools provide deep visibility into Windows systems and are widely used by IT professionals and forensic investigators.
+    </p>
+    <p class="gs-text">
+      Process Monitor (ProcMon) combines two older tools - Filemon and Regmon. It shows real-time file system, Registry, and process/thread activity. This is useful for troubleshooting and detecting malware that accesses sensitive files or registry keys.
+    </p>
+    <p class="gs-text">
+      Process Explorer is an advanced task manager that shows detailed information about running processes including their hierarchy, loaded DLLs, handles, and network connections. TCPView shows all TCP and UDP endpoints on the system with the owning process.
+    </p>
+    <p class="gs-text">
+      Autoruns shows all programs configured to run at system startup. Malware often adds itself to startup locations, making this tool valuable for detecting persistent threats.
+    </p>
+  </div>
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Tools Required</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <ul class="gs-list">
+      <li>Process Monitor (ProcMon)</li>
+      <li>Process Explorer</li>
+      <li>TCPView</li>
+      <li>Autoruns</li>
+      <li>All available free from Microsoft Sysinternals website</li>
     </ul>
-    <p>Each event includes the process name, PID, operation type, path, result, timestamp, and optionally the full call stack — enabling precise attribution of every system action to a specific process.</p>
-    <p><strong>Autoruns</strong> is another critical Sysinternals tool for forensics. It reveals every persistence mechanism on the system — registry run keys, scheduled tasks, services, startup folders, browser extensions, and more — making it the definitive tool for detecting malware persistence.</p>
-    <div class="info-chips">
-      <span class="chip">Process Monitor</span>
-      <span class="chip">TCPView</span>
-      <span class="chip">Autoruns</span>
-      <span class="chip">Live Forensics</span>
-      <span class="chip">Volatile Evidence</span>
+  </div>
+
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Procedure</h2>
+      <div class="gs-heading-line"></div>
     </div>
-  </div>
+    
+    <p class="gs-text"><strong>Part A - Process Explorer:</strong></p>
+    <ol class="gs-steps">
+      <li>Download and run Process Explorer (procexp.exe)</li>
+      <li>Observe the process tree showing parent-child relationships</li>
+      <li>Click on any process to see detailed information in the lower pane</li>
+      <li>Use View > Show Lower Pane to see DLLs and handles</li>
+      <li>Right-click suspicious process and select "Check VirusTotal" to scan online</li>
+      <li>Look for processes with no icon, no company name, or unusual locations</li>
+    </ol>
 
-  <div class="content-block">
-    <h2><span class="icon">🛠️</span> Tools Required</h2>
-    <p><strong>Sysinternals Suite</strong> — Download from Microsoft at <code>https://docs.microsoft.com/sysinternals/downloads/sysinternals-suite</code>. Key tools: <code>Procmon.exe</code>, <code>Procexp.exe</code>, <code>TCPView.exe</code>, <code>Autoruns.exe</code>.</p>
-    <p><strong>Windows 10/11</strong> — Target operating system for monitoring.</p>
-    <p><strong>Administrator account</strong> — Required for kernel driver installation by Procmon.</p>
-  </div>
+    <p class="gs-text"><strong>Part B - TCPView for Network Monitoring:</strong></p>
+    <ol class="gs-steps">
+      <li>Download and run TCPView</li>
+      <li>Observe all active network connections</li>
+      <li>Note the Process, Local Address, Remote Address, and State columns</li>
+      <li>Look for connections to unusual or foreign IP addresses</li>
+      <li>Right-click to close suspicious connections or end the process</li>
+    </ol>
 
-  <div class="content-block">
-    <h2><span class="icon">📋</span> Procedure — Process Monitor</h2>
-    <ol class="steps-list">
-      <li>
-        <div class="step-content">
-          <h4>Start Process Monitor with Elevated Privileges</h4>
-          <p>Right-click <code>Procmon.exe</code> → <strong>Run as Administrator</strong>. Accept the UAC prompt and EULA. Procmon immediately begins capturing all system events — file, registry, network, and process events.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Clear and Restart Capture</h4>
-          <p>Press <kbd>Ctrl+X</kbd> to clear the current event list, then <kbd>Ctrl+E</kbd> to pause, then <kbd>Ctrl+E</kbd> again to resume. This gives a clean baseline for the experiment.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Set Process Filter</h4>
-          <p>Open <strong>Filter → Filter (Ctrl+L)</strong>. Create the rule: <em>Process Name — is — notepad.exe — Include</em>. Click Add → OK. Open Notepad and observe only Notepad's events appear.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Observe File and Registry Activity</h4>
-          <p>In Notepad, type some text and save the file. Observe the file write events in Procmon. Open <strong>Edit → Find</strong> in Notepad and observe the registry key lookups for spelling/grammar settings.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Save the Event Log</h4>
-          <p>Press <kbd>Ctrl+S</kbd> to save the Procmon event log as a <code>.PML</code> file. This log can be shared and analyzed offline without running Procmon.</p>
-        </div>
-      </li>
+    <p class="gs-text"><strong>Part C - Process Monitor:</strong></p>
+    <ol class="gs-steps">
+      <li>Download and run Process Monitor as Administrator</li>
+      <li>Use Filter (Ctrl+L) to focus on specific processes or operations</li>
+      <li>Monitor file system and registry activity in real-time</li>
+      <li>Save the log for later analysis</li>
     </ol>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📋</span> Procedure — TCPView and Autoruns</h2>
-    <ol class="steps-list">
-      <li>
-        <div class="step-content">
-          <h4>Launch TCPView</h4>
-          <p>Run <code>TCPView.exe</code> as Administrator. The main window shows all active TCP and UDP endpoints, grouped by process, with local address, remote address, and connection state.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Identify Established Connections</h4>
-          <p>Focus on connections in the <code>ESTABLISHED</code> state. Note which processes have active connections to external IP addresses. Use <strong>Whois</strong> or reverse-DNS to identify remote endpoints.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Run Autoruns for Persistence Analysis</h4>
-          <p>Launch <code>Autoruns.exe</code>. Navigate through the tabs: <strong>Logon</strong>, <strong>Services</strong>, <strong>Scheduled Tasks</strong>, <strong>Browser Extensions</strong>. Entries highlighted in yellow indicate items not found on disk (possible malware remnants). Right-click suspicious entries → <strong>Check VirusTotal</strong>.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Save Autoruns Output</h4>
-          <p>Go to <strong>File → Save</strong> to export the complete autoruns list as an <code>.arn</code> file for documentation and comparison during future visits to the same system.</p>
-        </div>
-      </li>
-    </ol>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">🖼️</span> Screenshots</h2>
-    <div class="img-row">
-      <div class="img-placeholder"><div class="icon">🖼️</div>Procmon — Filtered Events</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>TCPView — Established Connections</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>Autoruns — Startup Items</div>
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Screenshots</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 1</div>
+        <div class="gs-image-caption">Process Explorer showing process tree</div>
+      </div>
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 2</div>
+        <div class="gs-image-caption">Process details with DLLs and handles</div>
+      </div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 3</div>
+        <div class="gs-image-caption">TCPView showing active connections</div>
+      </div>
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 4</div>
+        <div class="gs-image-caption">Process Monitor capturing system activity</div>
+      </div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 5</div>
+        <div class="gs-image-caption">Autoruns showing startup programs</div>
+      </div>
     </div>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
-    <p>Process Monitor recorded every file and registry operation performed by Notepad, including temporary file creation, registry reads for user preferences, and the final file write on save. TCPView revealed active connections by the browser and system update processes to external servers. Autoruns enumerated all startup programs and services, with no unrecognized or suspicious entries on the test system.</p>
-    <p><strong>Result:</strong> Sysinternals tools were successfully used for live system forensics. The suite provided comprehensive visibility into process behavior, network activity, and system persistence — capabilities essential for incident response and forensic investigation of live Windows systems.</p>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Result</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      The Sysinternals tools were successfully used to monitor system processes and network activity. Process Explorer provided detailed visibility into running processes and their resource usage. TCPView revealed all active network connections and their associated processes. Process Monitor captured real-time system activity for analysis. These tools are essential for forensic investigation and malware detection on Windows systems.
+    </p>
   </div>
 
-  <div class="exp-nav">
-    <a href="exp8.html">← Experiment 08</a>
+  <div class="gs-exp-nav">
+    <a href="exp8.html">← Experiment 8</a>
     <a href="../index.html">Back to Home →</a>
   </div>
+
 </div>
 
-<footer class="site-footer">
-  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+<footer class="gs-footer">
+  <div class="gs-footer-bottom">
+    Kavya Nalla | Roll No: 2023000194 | GITAM University
+  </div>
 </footer>
+
 </body>
 </html>

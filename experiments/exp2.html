@@ -1,155 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exp 2 — Steganography via CMD | Kavya Nalla</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 2 - Steganography</title>
+  <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
-<nav class="site-nav">
-  <div class="nav-inner">
-    <a href="../index.html" class="site-logo">
-      <div class="logo-icon">K</div>
-      <span class="logo-text">Kavya Nalla</span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="../index.html">Home</a></li>
-      <li><a href="../index.html" class="active">Experiments</a></li>
-      <li><a href="../about.html">About</a></li>
+<header class="gs-header">
+  <div class="gs-menu-btn">☰</div>
+  <div class="gs-site-name">Digital Forensics Lab</div>
+  <nav class="gs-header-nav">
+    <a href="../index.html">Home</a>
+    <a href="../about.html">About</a>
+  </nav>
+</header>
+
+<div class="gs-breadcrumb">
+  <a href="../index.html">Home</a> / Experiment 2
+</div>
+
+<div class="gs-subpage-banner">
+  <div class="gs-exp-num">EXPERIMENT 2</div>
+  <h1>Study the steps for hiding and extracting any text file behind an image file/Audio file using Command Prompt</h1>
+</div>
+
+<div class="gs-content">
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Aim</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      To hide a text file inside an image using Windows Command Prompt and then extract it back.
+    </p>
+  </div>
+
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Theory</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      Steganography is the practice of hiding secret information inside a normal looking file. The word comes from Greek words meaning "covered writing". Unlike encryption which makes data unreadable, steganography hides the fact that secret data exists at all.
+    </p>
+    <p class="gs-text">
+      In Windows, we can use the COPY /B command to combine two files at the binary level. When we combine a JPEG image with a ZIP file, the resulting file still opens as a normal image. But if we change the extension to .zip, we can extract the hidden content.
+    </p>
+    <p class="gs-text">
+      This works because image viewers read only until the end of image marker and ignore any extra data appended after it.
+    </p>
+  </div>
+
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Tools Required</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <ul class="gs-list">
+      <li>Windows Command Prompt</li>
+      <li>WinRAR or 7-Zip</li>
+      <li>A JPEG image file</li>
+      <li>A text file with secret message</li>
     </ul>
   </div>
-</nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">Home</a>
-  <span>/</span>
-  <span>Experiment 02 — Steganography via CMD</span>
-</div>
-
-<div class="exp-header">
-  <div class="exp-num">Experiment 02</div>
-  <h1>Hiding &amp; Extracting Text Behind an Image/Audio File Using Command Prompt</h1>
-</div>
-
-<div class="page-wrap">
-
-  <div class="content-block">
-    <h2><span class="icon">🎯</span> Aim</h2>
-    <p>To understand and demonstrate steganographic techniques for hiding text data within image and audio files using Windows Command Prompt, and to develop the skills to detect and extract such hidden data during forensic investigations.</p>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">📖</span> Theory</h2>
-    <p><strong>Steganography</strong> derives from the Greek words <em>steganos</em> (covered) and <em>graphia</em> (writing) — literally "covered writing." It is the art and science of embedding secret information within an ordinary, non-secret carrier medium such that the presence of the hidden information is undetectable by a casual observer.</p>
-    <p>Steganography differs fundamentally from cryptography: cryptography scrambles a message so it cannot be read, while steganography hides the message so it cannot be found. Sophisticated attackers combine both techniques — encrypting the message before hiding it — for maximum security.</p>
-    <p>The Windows Command Prompt technique exploits how file formats handle data beyond their logical end markers. A JPEG image viewer reads data until it encounters the end-of-image marker <code>FF D9</code> and stops — any data appended after this marker is simply ignored by the viewer. A ZIP extraction tool, however, searches for its own end-of-central-directory signature anywhere in the file. This allows a ZIP archive to be appended to a JPEG and accessed by each tool independently.</p>
-    <p>From a forensic perspective, this technique is detectable by examining the raw file size (which will be larger than the image data alone warrants) or by running file type analysis tools that check content against extension.</p>
-    <div class="info-chips">
-      <span class="chip">Steganography</span>
-      <span class="chip">Windows CMD</span>
-      <span class="chip">Binary Concatenation</span>
-      <span class="chip">Anti-Forensics</span>
-      <span class="chip">Detection</span>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Procedure</h2>
+      <div class="gs-heading-line"></div>
     </div>
-  </div>
+    
+    <p class="gs-text"><strong>Part A - Hiding the file:</strong></p>
+    <ol class="gs-steps">
+      <li>Create a text file called secret.txt with your message</li>
+      <li>Compress secret.txt into secret.zip using WinRAR</li>
+      <li>Keep both image.jpg and secret.zip in the same folder</li>
+      <li>Open Command Prompt and navigate to that folder</li>
+      <li>Run: <code>copy /b image.jpg + secret.zip output.jpg</code></li>
+      <li>The output.jpg file now contains hidden data</li>
+    </ol>
 
-  <div class="content-block">
-    <h2><span class="icon">🛠️</span> Tools Required</h2>
-    <p><strong>Windows Command Prompt</strong> — For executing the <code>COPY /B</code> binary concatenation command.</p>
-    <p><strong>7-Zip</strong> — Open-source archiver for creating and extracting ZIP files.</p>
-    <p><strong>A carrier image (JPEG)</strong> — The cover file used to conceal hidden data.</p>
-    <p><strong>A secret text file (.txt)</strong> — The payload to be hidden within the image.</p>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">📋</span> Procedure — Part A: Hiding Data</h2>
-    <ol class="steps-list">
-      <li>
-        <div class="step-content">
-          <h4>Create Working Directory and Files</h4>
-          <p>Open Command Prompt. Create a folder and navigate to it:</p>
-          <div class="code-block">mkdir C:\forensics_lab\steg
-cd C:\forensics_lab\steg</div>
-          <p>Place <code>photo.jpg</code> and <code>hidden_message.txt</code> in this directory.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Compress the Text File into a ZIP</h4>
-          <p>Using 7-Zip's command-line interface, compress the text file:</p>
-          <div class="code-block">7z a message.zip hidden_message.txt</div>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Perform Binary Concatenation</h4>
-          <p>Use the Windows binary copy command to merge the image and the archive:</p>
-          <div class="code-block">copy /b photo.jpg + message.zip stego_output.jpg</div>
-          <p>Verify that <code>stego_output.jpg</code> opens normally in any image viewer.</p>
-        </div>
-      </li>
+    <p class="gs-text"><strong>Part B - Extracting the file:</strong></p>
+    <ol class="gs-steps">
+      <li>Rename output.jpg to output.zip</li>
+      <li>Open output.zip with WinRAR or 7-Zip</li>
+      <li>Extract secret.txt from the archive</li>
+      <li>Open the text file to see your hidden message</li>
     </ol>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📋</span> Procedure — Part B: Extracting Hidden Data</h2>
-    <ol class="steps-list">
-      <li>
-        <div class="step-content">
-          <h4>Identify the Steganographic File</h4>
-          <p>Note that <code>stego_output.jpg</code> has a larger file size than the original <code>photo.jpg</code>. This is a forensic indicator that additional data may be appended.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Attempt Direct Extraction</h4>
-          <p>Try opening <code>stego_output.jpg</code> directly with 7-Zip. Since the ZIP signature is embedded within the file, 7-Zip can detect and extract the archive:</p>
-          <div class="code-block">7z e stego_output.jpg -o C:\forensics_lab\extracted\</div>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Alternatively — Rename and Extract</h4>
-          <p>Rename the file extension to <code>.zip</code> and open with any archive manager to access the hidden content.</p>
-        </div>
-      </li>
-      <li>
-        <div class="step-content">
-          <h4>Verify the Extracted Message</h4>
-          <p>Open <code>hidden_message.txt</code> from the extracted directory and confirm the contents match the original secret message.</p>
-        </div>
-      </li>
-    </ol>
-  </div>
-
-  <div class="content-block">
-    <h2><span class="icon">🖼️</span> Screenshots</h2>
-    <div class="img-row">
-      <div class="img-placeholder"><div class="icon">🖼️</div>COPY /B Command Execution</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>Stego image in viewer (normal)</div>
-      <div class="img-placeholder"><div class="icon">🖼️</div>Extracted message content</div>
+  <div class="gs-section">
+    <div class="gs-heading">
+      <h2>Screenshots</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 1</div>
+        <div class="gs-image-caption">Running COPY /B command in CMD</div>
+      </div>
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 2</div>
+        <div class="gs-image-caption">Output image opening normally</div>
+      </div>
+    </div>
+    <div class="gs-image-row">
+      <div class="gs-image-block">
+        <div class="gs-image-placeholder">Screenshot 3</div>
+        <div class="gs-image-caption">Extracting hidden ZIP content</div>
+      </div>
     </div>
   </div>
 
-  <div class="content-block">
-    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
-    <p>The stego output file appeared visually identical to the original image. The file size was visibly larger — by exactly the size of the ZIP archive — which is a detectable indicator. 7-Zip successfully extracted the hidden archive directly from the JPEG file without needing to rename it. The hidden message was recovered intact.</p>
-    <p><strong>Result:</strong> The steganographic technique was successfully demonstrated using Windows CMD, and the hidden data was subsequently extracted — illustrating both how attackers conceal information and how forensic investigators can detect and recover it.</p>
+  <div class="gs-section-alt">
+    <div class="gs-heading">
+      <h2>Result</h2>
+      <div class="gs-heading-line"></div>
+    </div>
+    <p class="gs-text">
+      The text file was successfully hidden inside the image file using the COPY /B command. The output image opened normally in any image viewer. By renaming the extension to .zip, the hidden text file was extracted successfully. This demonstrates a simple steganography technique that can be used to hide information.
+    </p>
   </div>
 
-  <div class="exp-nav">
-    <a href="exp1.html">← Experiment 01</a>
-    <a href="exp3.html">Experiment 03 →</a>
+  <div class="gs-exp-nav">
+    <a href="exp1.html">← Experiment 1</a>
+    <a href="exp3.html">Experiment 3 →</a>
   </div>
 
 </div>
 
-<footer class="site-footer">
-  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+<footer class="gs-footer">
+  <div class="gs-footer-bottom">
+    Kavya Nalla | Roll No: 2023000194 | GITAM University
+  </div>
 </footer>
 
 </body>
