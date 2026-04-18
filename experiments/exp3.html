@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exp 3 — EXIF Data Extraction | Kavya Nalla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="site-logo"><div class="logo-icon">K</div><span class="logo-text">Kavya Nalla</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../index.html" class="active">Experiments</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Experiment 03 — EXIF Data Extraction</span></div>
+<div class="exp-header">
+  <div class="exp-num">Experiment 03</div>
+  <h1>Extraction of EXIF Data from Image Files Using Exifreader Software</h1>
+</div>
+<div class="page-wrap">
+
+  <div class="content-block">
+    <h2><span class="icon">🎯</span> Aim</h2>
+    <p>To extract, interpret, and document EXIF metadata embedded in digital image files using Exifreader software and ExifTool, and to understand the forensic significance of image metadata in digital investigations.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📖</span> Theory</h2>
+    <p>The <strong>Exchangeable Image File Format (EXIF)</strong> is a standard specification defined by the Japan Electronics and Information Technology Industries Association (JEITA). It defines the format for images and audio produced by digital cameras and scanners, and specifies the structure of metadata tags embedded within the file.</p>
+    <p>EXIF metadata is embedded in the image file itself (typically in JPEG, TIFF, and RAW formats) and is invisible to a viewer looking at the image. However, it can be read by any EXIF-aware tool and contains rich information including:</p>
+    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
+      <li><strong>Camera Make &amp; Model</strong> — Brand and device model that captured the image</li>
+      <li><strong>DateTimeOriginal</strong> — Precise date and time of capture</li>
+      <li><strong>GPS IFD</strong> — Latitude, longitude, altitude, and direction data if GPS was enabled</li>
+      <li><strong>Focal Length / Aperture / ISO</strong> — Camera settings at the time of capture</li>
+      <li><strong>Software</strong> — Any software used to process or modify the image</li>
+      <li><strong>Orientation</strong> — The rotation state of the image sensor</li>
+    </ul>
+    <p>In forensic investigations, EXIF GPS data has been pivotal in high-profile cases — locating kidnapping victims, placing suspects at crime scenes, and disproving false alibis. Thumbnail discrepancies between the embedded thumbnail and the main image can also expose image manipulation.</p>
+    <div class="info-chips">
+      <span class="chip">EXIF</span>
+      <span class="chip">Metadata Forensics</span>
+      <span class="chip">GPS Evidence</span>
+      <span class="chip">ExifTool</span>
+      <span class="chip">Image Analysis</span>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🛠️</span> Tools Required</h2>
+    <p><strong>Exifreader</strong> — GUI-based EXIF viewer for Windows that displays all metadata tags in a structured table.</p>
+    <p><strong>ExifTool by Phil Harvey</strong> — Cross-platform command-line tool supporting over 100 file formats with read/write capabilities.</p>
+    <p><strong>Google Maps</strong> — For verifying extracted GPS coordinates against real-world locations.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📋</span> Procedure</h2>
+    <ol class="steps-list">
+      <li>
+        <div class="step-content">
+          <h4>Source Image Files</h4>
+          <p>Collect JPEG photos taken with a smartphone. Ensure GPS was enabled during capture. Optionally, download sample EXIF-rich images from public forensic training datasets.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Open Image in Exifreader</h4>
+          <p>Launch Exifreader and drag the JPEG file into the application window. The software will parse and display all EXIF IFD (Image File Directory) entries in a hierarchical table.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Record Key Metadata Fields</h4>
+          <p>Document the following fields in your lab report: <code>Make</code>, <code>Model</code>, <code>DateTimeOriginal</code>, <code>GPSLatitude</code>, <code>GPSLongitude</code>, <code>GPSAltitude</code>, <code>Software</code>, and <code>Orientation</code>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Geolocate the Image</h4>
+          <p>Convert DMS (Degrees, Minutes, Seconds) GPS coordinates to decimal degrees. Open Google Maps and search the coordinates to pinpoint the exact location where the photo was taken.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Batch Extraction with ExifTool</h4>
+          <p>Run ExifTool from Command Prompt to extract metadata from multiple images simultaneously:</p>
+          <div class="code-block">exiftool -Make -Model -DateTimeOriginal -GPSLatitude -GPSLongitude *.jpg</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Check for Thumbnail Mismatch</h4>
+          <p>Use ExifTool to extract the embedded thumbnail:</p>
+          <div class="code-block">exiftool -b -ThumbnailImage photo.jpg > thumb.jpg</div>
+          <p>Compare the thumbnail to the full image. A mismatch indicates post-capture editing.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Export Full EXIF Report</h4>
+          <p>Generate a complete JSON metadata report:</p>
+          <div class="code-block">exiftool -json photo.jpg > exif_report.json</div>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🖼️</span> Screenshots</h2>
+    <div class="img-row">
+      <div class="img-placeholder"><div class="icon">🖼️</div>Exifreader — Metadata Table</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>GPS Location on Google Maps</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>ExifTool JSON Output</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
+    <p>The EXIF data embedded in the sample images contained the device make and model, precise capture timestamps, and GPS coordinates that were successfully mapped to a real location. The thumbnail extraction confirmed no post-capture editing on the primary test image. Batch ExifTool extraction produced a structured JSON report covering all files.</p>
+    <p><strong>Result:</strong> EXIF metadata was successfully extracted and analyzed using Exifreader and ExifTool, illustrating how embedded image metadata constitutes significant and actionable digital forensic evidence.</p>
+  </div>
+
+  <div class="exp-nav">
+    <a href="exp2.html">← Experiment 02</a>
+    <a href="exp4.html">Experiment 04 →</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+</footer>
+</body>
+</html>

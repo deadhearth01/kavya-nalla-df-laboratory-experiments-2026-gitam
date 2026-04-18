@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exp 6 — Browser Artefacts | Kavya Nalla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="site-logo"><div class="logo-icon">K</div><span class="logo-text">Kavya Nalla</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../index.html" class="active">Experiments</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Experiment 06 — Browser Artefact Extraction</span></div>
+<div class="exp-header">
+  <div class="exp-num">Experiment 06</div>
+  <h1>Extraction of Browser Artefacts</h1>
+</div>
+<div class="page-wrap">
+
+  <div class="content-block">
+    <h2><span class="icon">🎯</span> Aim</h2>
+    <p>To identify, locate, and forensically extract browser artifacts — including history, cookies, cached content, download records, and saved form data — from Google Chrome and Mozilla Firefox, and interpret their forensic significance.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📖</span> Theory</h2>
+    <p>Modern web browsers are rich sources of forensic evidence. Every time a user browses the web, the browser creates and maintains numerous local data stores that record user activity in detail. These <strong>browser artifacts</strong> persist on the system even after a user attempts to delete their history, because forensic tools can recover deleted records from SQLite databases.</p>
+    <p><strong>Google Chrome</strong> stores its artifacts under:</p>
+    <div class="code-block">%LOCALAPPDATA%\Google\Chrome\User Data\Default\</div>
+    <p>Key files and their contents:</p>
+    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
+      <li><strong>History</strong> (SQLite) — URLs visited, visit counts, typed URLs, and download records</li>
+      <li><strong>Cookies</strong> (SQLite) — All cookies with creation time, last access, expiry, and value</li>
+      <li><strong>Login Data</strong> (SQLite + AES encryption) — Saved usernames and encrypted passwords</li>
+      <li><strong>Bookmarks</strong> (JSON) — User-saved favorite URLs</li>
+      <li><strong>Web Data</strong> (SQLite) — Autofill form entries and credit card data</li>
+      <li><strong>Cache</strong> (proprietary) — Locally cached web resources</li>
+    </ul>
+    <p>Even when a user clears their browser history, the Chrome SQLite database does not immediately overwrite deleted rows — it marks them as free space. Forensic tools that perform SQLite recovery can retrieve these deleted records, making browser clearing an ineffective anti-forensic measure.</p>
+    <div class="info-chips">
+      <span class="chip">Browser Forensics</span>
+      <span class="chip">SQLite Recovery</span>
+      <span class="chip">Chrome Artifacts</span>
+      <span class="chip">BrowsingHistoryView</span>
+      <span class="chip">Hindsight</span>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🛠️</span> Tools Required</h2>
+    <p><strong>BrowsingHistoryView (NirSoft)</strong> — Aggregates history from Chrome, Firefox, Edge, and IE into a unified view with export options.</p>
+    <p><strong>DB Browser for SQLite</strong> — Open-source GUI for opening, querying, and exporting SQLite database files.</p>
+    <p><strong>Hindsight (by Ryan Benson)</strong> — Purpose-built Chrome/Chromium artifact parser that reconstructs browsing sessions and produces HTML/JSON reports.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📋</span> Procedure</h2>
+    <ol class="steps-list">
+      <li>
+        <div class="step-content">
+          <h4>Copy Browser Profile Files</h4>
+          <p>Close Chrome completely (required to release database locks). Copy the entire <code>Default</code> profile folder to a forensic working directory to avoid modifying originals.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Analyse History with DB Browser for SQLite</h4>
+          <p>Open the copied <code>History</code> file in DB Browser for SQLite. Execute this query to retrieve the most recent 100 visited URLs:</p>
+          <div class="code-block">SELECT url, title, visit_count,
+  datetime(last_visit_time/1000000 - 11644473600, 'unixepoch', 'localtime')
+  AS last_visit_local
+FROM urls
+ORDER BY last_visit_time DESC
+LIMIT 100;</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Extract Download Records</h4>
+          <p>In the same History database, query the downloads table to see all files downloaded, including the source URL, target path, and timestamps:</p>
+          <div class="code-block">SELECT target_path, tab_url, total_bytes,
+  datetime(start_time/1000000 - 11644473600, 'unixepoch') AS download_time
+FROM downloads
+ORDER BY start_time DESC;</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Run BrowsingHistoryView</h4>
+          <p>Launch BrowsingHistoryView, select all browser types, click OK. Review the aggregated history. Use <strong>File → Save Selected Items</strong> to export as CSV or HTML.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Run Hindsight</h4>
+          <p>Run Hindsight pointing at the Chrome profile directory to generate a comprehensive artifact report:</p>
+          <div class="code-block">hindsight.exe -i "C:\forensic_work\Chrome\Default" -o chrome_report -f html</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Examine Cookies</h4>
+          <p>Open the <code>Cookies</code> database in DB Browser. Look for cookies associated with email providers, social networks, and banking sites to establish which web services the user was authenticated to.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Document Findings</h4>
+          <p>Compile all findings — visited URLs, download history, and authenticated sessions — into the forensic case report.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🖼️</span> Screenshots</h2>
+    <div class="img-row">
+      <div class="img-placeholder"><div class="icon">🖼️</div>DB Browser — History Query</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>BrowsingHistoryView Export</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>Hindsight HTML Report</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
+    <p>The Chrome History database yielded a complete record of recently visited URLs with visit counts and timestamps. Download records revealed file names, sizes, and source URLs. Hindsight produced a detailed session report including search terms extracted from the omnibox. BrowsingHistoryView aggregated history from Chrome and Firefox into a unified timeline.</p>
+    <p><strong>Result:</strong> Browser artifacts were successfully extracted and analyzed using multiple forensic tools, providing a comprehensive view of the user's web activity and demonstrating the forensic value of browser artifact analysis.</p>
+  </div>
+
+  <div class="exp-nav">
+    <a href="exp5.html">← Experiment 05</a>
+    <a href="exp7.html">Experiment 07 →</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+</footer>
+</body>
+</html>

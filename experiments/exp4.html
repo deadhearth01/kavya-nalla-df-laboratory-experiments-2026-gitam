@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exp 4 — Forensic Disk Image with FTKImager | Kavya Nalla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="site-logo"><div class="logo-icon">K</div><span class="logo-text">Kavya Nalla</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../index.html" class="active">Experiments</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Experiment 04 — Forensic Disk Imaging</span></div>
+<div class="exp-header">
+  <div class="exp-num">Experiment 04</div>
+  <h1>Creating a Forensic Image of a Hard Drive Using FTK Imager</h1>
+</div>
+<div class="page-wrap">
+
+  <div class="content-block">
+    <h2><span class="icon">🎯</span> Aim</h2>
+    <p>To create a forensically sound disk image of a storage device using FTK Imager, validate the acquisition using cryptographic hash comparison, and understand the principles of evidence preservation in digital forensics.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📖</span> Theory</h2>
+    <p>The first principle of digital forensics is <strong>evidence preservation</strong>: never work on the original evidence. A <strong>forensic disk image</strong> is a complete, sector-by-sector copy of a storage device that captures not only visible files but also deleted files, unallocated space, file slack, and boot records — all areas that may contain evidence.</p>
+    <p>The two most critical requirements for a forensic image are:</p>
+    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
+      <li><strong>Write protection</strong> — No data must be written to the source during acquisition. Hardware write blockers are the gold standard; FTK Imager also offers software-level write blocking.</li>
+      <li><strong>Hash verification</strong> — A cryptographic hash (MD5, SHA-1, or SHA-256) computed on both the source and the image must match exactly, proving the copy is bit-for-bit identical.</li>
+    </ul>
+    <p>Common forensic image formats include:</p>
+    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
+      <li><strong>E01 (EnCase Expert Witness)</strong> — Industry standard; supports compression, case metadata, and built-in hash verification</li>
+      <li><strong>DD / RAW</strong> — Simple uncompressed copy; universally compatible with all forensic tools</li>
+      <li><strong>AFF4</strong> — Modern open standard; supports logical and physical images with rich metadata</li>
+    </ul>
+    <p>FTK Imager by AccessData (now Exterro) is widely accepted in court as a reliable acquisition tool, making its output admissible as evidence when proper procedures are followed and documented in the chain of custody.</p>
+    <div class="info-chips">
+      <span class="chip">FTK Imager</span>
+      <span class="chip">Disk Imaging</span>
+      <span class="chip">Hash Verification</span>
+      <span class="chip">Write Blocker</span>
+      <span class="chip">Evidence Preservation</span>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🛠️</span> Tools Required</h2>
+    <p><strong>FTK Imager v4.x</strong> — Free forensic acquisition utility supporting E01, DD, SMART, and AFF formats.</p>
+    <p><strong>Source Drive</strong> — USB flash drive or test HDD partition to be imaged.</p>
+    <p><strong>Destination Media</strong> — Separate storage device with capacity ≥ source drive size.</p>
+    <p><strong>Write Blocker</strong> — Hardware or FTK Imager software write protection.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📋</span> Procedure</h2>
+    <ol class="steps-list">
+      <li>
+        <div class="step-content">
+          <h4>Document the Pre-Acquisition State</h4>
+          <p>Photograph the source device, note its serial number, make, model, and capacity. Record this in the chain of custody form before touching the device.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Attach Source Drive with Write Protection</h4>
+          <p>Connect the source drive through a hardware write blocker or enable FTK Imager's built-in write protection via <strong>File → Add Evidence Item</strong>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Initiate Image Creation</h4>
+          <p>In FTK Imager, go to <strong>File → Create Disk Image</strong>. Select <strong>Physical Drive</strong> as the source type. Choose the source drive from the dropdown.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Select Output Format and Destination</h4>
+          <p>Click Add, choose <strong>E01</strong> format. Fill in case information fields. Set the image fragment size and compression level (level 6 recommended). Set destination to the evidence drive.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Configure Hash Algorithms</h4>
+          <p>In the imaging options, check both <strong>MD5</strong> and <strong>SHA-1</strong>. Also check <strong>Verify images after they are created</strong>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Begin Acquisition</h4>
+          <p>Click <strong>Start</strong>. Monitor the progress window showing sectors read, elapsed time, and estimated completion. Do not interrupt the process.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Verify Hash Values</h4>
+          <p>Upon completion, FTK Imager displays the hash summary. Confirm that Source Hash = Image Hash for both MD5 and SHA-1. A mismatch indicates a corrupted acquisition.</p>
+          <div class="code-block">MD5  Source : a1b2c3d4e5f6789012345678abcdef12
+MD5  Image  : a1b2c3d4e5f6789012345678abcdef12
+SHA1 Source : 3a7bc9d2e1f4056789abcdef0123456789abcdef
+SHA1 Image  : 3a7bc9d2e1f4056789abcdef0123456789abcdef
+✓ Verification successful</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Preserve the Acquisition Report</h4>
+          <p>FTK Imager generates a <code>*.txt</code> report. Archive this with the E01 image file. Both documents together form the forensic acquisition record.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🖼️</span> Screenshots</h2>
+    <div class="img-row">
+      <div class="img-placeholder"><div class="icon">🖼️</div>FTK Imager Source Selection</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>E01 Image Configuration</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>Successful Hash Verification</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
+    <p>The E01 forensic image was acquired without errors. Both MD5 and SHA-1 hashes of the source drive and the acquired image matched exactly. The acquisition report logged the case details, examiner name, and timestamps. The resulting E01 image was verified as suitable for use as court-admissible evidence.</p>
+    <p><strong>Result:</strong> A verified, forensically sound disk image was successfully created using FTK Imager, with hash validation confirming the accuracy and integrity of the acquisition.</p>
+  </div>
+
+  <div class="exp-nav">
+    <a href="exp3.html">← Experiment 03</a>
+    <a href="exp5.html">Experiment 05 →</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+</footer>
+</body>
+</html>

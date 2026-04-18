@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exp 8 — Wireshark | Kavya Nalla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=Roboto+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="site-logo"><div class="logo-icon">K</div><span class="logo-text">Kavya Nalla</span></a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../index.html" class="active">Experiments</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="breadcrumb"><a href="../index.html">Home</a><span>/</span><span>Experiment 08 — Wireshark Network Analysis</span></div>
+<div class="exp-header">
+  <div class="exp-num">Experiment 08</div>
+  <h1>Usage of the Wireshark Tool for Network Packet Analysis</h1>
+</div>
+<div class="page-wrap">
+
+  <div class="content-block">
+    <h2><span class="icon">🎯</span> Aim</h2>
+    <p>To use Wireshark to capture live network traffic, analyze packets at multiple protocol layers, reconstruct network sessions using stream following, and identify forensically relevant information within captured data.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📖</span> Theory</h2>
+    <p><strong>Wireshark</strong> is a free and open-source packet analyzer originally developed by Gerald Combs in 1998 (as Ethereal). It captures raw packets from a network interface and presents them with decoded protocol fields at each layer of the TCP/IP stack. Wireshark supports over 3,000 protocol dissectors.</p>
+    <p>In network forensics, Wireshark enables investigators to:</p>
+    <ul style="margin-left:20px; color:#5f6368; font-size:15px; line-height:2;">
+      <li><strong>Reconstruct sessions</strong> — Follow TCP or HTTP streams to see full request-response exchanges</li>
+      <li><strong>Detect anomalies</strong> — Identify port scans, ARP poisoning, and unusual protocol usage</li>
+      <li><strong>Extract payloads</strong> — Export files transferred over HTTP, FTP, or SMTP from the packet capture</li>
+      <li><strong>Analyze DNS</strong> — Track domain resolution to identify C2 (command-and-control) communications</li>
+      <li><strong>Decode credentials</strong> — Extract usernames and passwords transmitted over unencrypted protocols</li>
+    </ul>
+    <p>Wireshark's <strong>display filter language</strong> is one of its most powerful features. Unlike capture filters (which use BPF syntax and limit what is captured), display filters apply to already-captured data and use Wireshark's own expression language with hundreds of available protocol fields.</p>
+    <p>Captured traffic is stored in <strong>PCAP</strong> (or the newer <strong>PCAPNG</strong>) format, which is universally supported by forensic and network analysis tools including NetworkMiner, tcpdump, Snort, and Zeek.</p>
+    <div class="info-chips">
+      <span class="chip">Wireshark</span>
+      <span class="chip">PCAPNG</span>
+      <span class="chip">Protocol Analysis</span>
+      <span class="chip">Session Reconstruction</span>
+      <span class="chip">Network Forensics</span>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🛠️</span> Tools Required</h2>
+    <p><strong>Wireshark v4.x</strong> — Download from wireshark.org. Available for Windows, macOS, and Linux.</p>
+    <p><strong>Npcap</strong> — Windows packet capture library (replaces WinPcap), included in the Wireshark installer.</p>
+    <p><strong>Active network interface</strong> — Wi-Fi or Ethernet card for live capture.</p>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📋</span> Procedure</h2>
+    <ol class="steps-list">
+      <li>
+        <div class="step-content">
+          <h4>Start Wireshark and Select Interface</h4>
+          <p>Open Wireshark. On the welcome screen, identify the active interface by the traffic activity wave graph. Double-click the interface (e.g., Wi-Fi) to begin live capture.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Understand the Packet List Pane</h4>
+          <p>Observe the three main panes: <strong>Packet List</strong> (top — one row per packet), <strong>Packet Details</strong> (middle — protocol tree), and <strong>Packet Bytes</strong> (bottom — raw hex and ASCII).</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Generate HTTP Traffic</h4>
+          <p>Open a browser and navigate to an HTTP site (not HTTPS) such as <code>http://neverssl.com</code>. This generates cleartext HTTP traffic visible in Wireshark.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Stop Capture and Save</h4>
+          <p>Press the red square to stop capture. Save as <code>lab_exp8.pcapng</code> via <strong>File → Save As</strong>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Apply Display Filters</h4>
+          <p>Practice the following filters in the filter bar:</p>
+          <div class="code-block"># Filter by protocol
+http
+dns
+icmp
+arp
+
+# Filter by IP address
+ip.src == 192.168.1.10
+ip.dst == 142.250.190.78
+
+# Filter by TCP port
+tcp.port == 80
+
+# Show only TCP SYN packets (start of connections)
+tcp.flags.syn == 1 && tcp.flags.ack == 0</div>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Follow an HTTP Stream</h4>
+          <p>Apply <code>http</code> filter. Right-click any HTTP GET packet → <strong>Follow → HTTP Stream</strong>. The dialog shows the full HTTP request (in red) and server response (in blue) as plain text, including headers and body.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>View Statistics</h4>
+          <p>Open <strong>Statistics → Protocol Hierarchy</strong> to see protocol distribution by packet count and byte volume. Open <strong>Statistics → Conversations</strong> to list all TCP conversations with data transferred.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-content">
+          <h4>Export HTTP Objects</h4>
+          <p>Go to <strong>File → Export Objects → HTTP</strong>. Wireshark lists all HTTP objects (images, scripts, HTML files) transferred in the capture. Select and save them to disk.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">🖼️</span> Screenshots</h2>
+    <div class="img-row">
+      <div class="img-placeholder"><div class="icon">🖼️</div>Wireshark — Live Capture View</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>Follow HTTP Stream Dialog</div>
+      <div class="img-placeholder"><div class="icon">🖼️</div>Protocol Hierarchy Statistics</div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2><span class="icon">📝</span> Observations &amp; Result</h2>
+    <p>Wireshark captured all network traffic during the test session. HTTP stream reconstruction revealed the complete GET request including User-Agent, Host, Accept headers, and the server's 200 OK response with HTML content. DNS queries resolved domain names before TCP connections were established. Protocol hierarchy showed TCP dominated by volume, with HTTP and DNS as the primary application protocols. HTTP object export produced the complete HTML page and associated resources.</p>
+    <p><strong>Result:</strong> Network packets were successfully captured and analyzed using Wireshark, demonstrating its effectiveness as a network forensics tool for traffic inspection, protocol analysis, and evidence extraction.</p>
+  </div>
+
+  <div class="exp-nav">
+    <a href="exp7.html">← Experiment 07</a>
+    <a href="exp9.html">Experiment 09 →</a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>Digital Forensics Laboratory &nbsp;·&nbsp; <strong>Kavya Nalla</strong> &nbsp;·&nbsp; Roll No: 2023000194 &nbsp;·&nbsp; GITAM University</p>
+</footer>
+</body>
+</html>
